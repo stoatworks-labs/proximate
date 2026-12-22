@@ -155,7 +155,9 @@ on a real microphone. Three things to know:
 - **The input is muted until you say otherwise.** The yellow bar across the top says so. Untick
   *Mute audio input* in the same settings dialog. Use headphones: a microphone into the speakers
   is a feedback loop with or without a plugin in it.
-- On macOS it'll ask for permission to use the microphone the first time.
+- On macOS it asks for permission to use the microphone the first time you choose an input, or at
+  once if your output is an interface that has inputs too; the window opens when you've answered. If
+  you said no, the output still plays, and the input is silent until you turn it on in System Settings → Privacy & Security → Microphone.
 
 ---
 

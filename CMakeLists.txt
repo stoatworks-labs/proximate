@@ -76,6 +76,17 @@ if(TARGET Proximate_Standalone)
     target_compile_definitions(Proximate_Standalone PRIVATE JUCE_USE_CUSTOM_PLUGIN_STANDALONE_APP=1)
 endif()
 
+# macOS, the standalone only: the permission check StandaloneApp.cpp calls. Never in the
+# plug-ins, where the permission belongs to the host.
+if(APPLE AND TARGET Proximate_Standalone)
+    target_sources(Proximate_Standalone PRIVATE Source/Permissions/StoatworksPermissions.m)
+    set_source_files_properties(Source/Permissions/StoatworksPermissions.m
+        PROPERTIES COMPILE_OPTIONS -fobjc-arc)
+    target_link_libraries(Proximate_Standalone PRIVATE
+        "-framework AVFoundation" "-framework ApplicationServices"
+        "-framework CoreServices" "-framework Foundation")
+endif()
+
 target_compile_definitions(Proximate
     PUBLIC
         JUCE_WEB_BROWSER=0

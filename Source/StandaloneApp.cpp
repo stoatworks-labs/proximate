@@ -38,8 +38,48 @@
 
 #include <juce_audio_plugin_client/Standalone/juce_StandaloneFilterWindow.h>
 
+#if JUCE_MAC
+ #include "Permissions/StoatworksPermissions.h"
+#endif
+
 namespace proximate
 {
+
+#if JUCE_MAC
+/** Asks macOS for the microphone as soon as an input is in use: when the app starts, if the
+    saved setup names one, otherwise when the operator picks one. With no input chosen there
+    is nothing to ask for.
+*/
+class MicrophoneCheck final : private juce::ChangeListener
+{
+public:
+    explicit MicrophoneCheck (juce::AudioDeviceManager& m) : manager (m)
+    {
+        manager.addChangeListener (this);
+        changeListenerCallback (&manager);
+    }
+
+    ~MicrophoneCheck() override    { manager.removeChangeListener (this); }
+
+private:
+    void changeListenerCallback (juce::ChangeBroadcaster*) override
+    {
+        if (asked || manager.getAudioDeviceSetup().inputDeviceName.isEmpty())
+            return;
+
+        asked = true;
+        const swp_request microphone { SWP_MICROPHONE,
+                                       "Without it, Proximate cannot hear the input you chose.",
+                                       nullptr, nullptr };
+        swp_check_at_launch (&microphone, 1);
+    }
+
+    juce::AudioDeviceManager& manager;
+    bool asked = false;
+
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (MicrophoneCheck)
+};
+#endif
 
 class StandaloneApp final : public juce::JUCEApplication
 {
@@ -80,10 +120,17 @@ public:
             createPluginHolder());
 
         mainWindow->setVisible (true);
+
+       #if JUCE_MAC
+        microphoneCheck = std::make_unique<MicrophoneCheck> (mainWindow->getDeviceManager());
+       #endif
     }
 
     void shutdown() override
     {
+       #if JUCE_MAC
+        microphoneCheck = nullptr;
+       #endif
         mainWindow = nullptr;
         appProperties.saveIfNeeded();
     }
@@ -172,6 +219,9 @@ private:
 
     juce::ApplicationProperties appProperties;
     std::unique_ptr<juce::StandaloneFilterWindow> mainWindow;
+   #if JUCE_MAC
+    std::unique_ptr<MicrophoneCheck> microphoneCheck;
+   #endif
 };
 
 } // namespace proximate

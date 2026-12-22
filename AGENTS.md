@@ -14,7 +14,7 @@ between the energy under 250 Hz and the energy over it, holds that balance at or
 ceiling the knob sets, and takes the excess off with a first-order low shelf whose shape is
 the inverse of a directional microphone's proximity rise.
 
-Public repo, MIT, ships a user-facing AI-assisted disclaimer in the README. Version 0.1.1.
+Public repo, MIT, ships a user-facing AI-assisted disclaimer in the README. Version 0.1.2.
 Never used on a real microphone.
 
 ## 2. The rules that matter most

@@ -50,7 +50,9 @@ jobs:
         run: cmake -B build -DCMAKE_BUILD_TYPE=Release ${{ matrix.cmake_arch }}
 
       - name: Build
-        run: cmake --build build --config Release --parallel
+        # A bare --parallel is unlimited jobs under Make. v0.1.1's macOS build was
+        # still running after 50 minutes, twice, and was cancelled.
+        run: cmake --build build --config Release --parallel 4
 
       # The compensator's suite links nothing but the standard library, so it runs on
       # every runner. A release whose DSP fails its own tests does not get built.
